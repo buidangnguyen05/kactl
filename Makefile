@@ -51,7 +51,7 @@ MAX_PAGES ?= 26
 check-pages:
 	MAX_PAGES=$(MAX_PAGES) ./doc/scripts/check-pages.sh
 
-test-session.pdf: content/test-session/test-session.tex content/test-session/chapter.tex | build
+test-session.pdf: $(wildcard content/test-session/*) | build
 	$(LATEXCMD) content/test-session/test-session.tex
 	cp build/test-session.pdf test-session.pdf
 

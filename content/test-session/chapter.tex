@@ -1,42 +1,305 @@
 \appendix
 \chapter{Test session}
+% Short helpers for this chapter only.
+\newcommand{\T}[1]{\texttt{#1}}
+\newcommand{\V}[1]{\textbf{#1}} % a verdict
+\newcommand{\fillin}{\hrulefill}
+\setlength{\tabcolsep}{2pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\section{To test during test session}
-\begin{itemize}
-	\item Keyboard layouts
-	\item bashrc
-	\item vimrc
-	\item template.cpp
-	\item Java
-	\item Python
-	\item Printing
-	\item Sending clarifications
-	\item Documentation
-	\item Submit script
-	\item Whitespace/case insensitivity in output
-	\item Return values from main
-	\item Printing to stderr
-	\item Source code limit
-	\item Is it possible to submit and read from non-source files?
-	\item SIMD support on machine resp. judge
-	\item How long do array accesses take on machine resp. judge?
-	\item How long do small operations take on machine resp. judge?
-	\item Does \texttt{clock()} work?
-	\item All judge errors:
-		\begin{itemize}
-			\item Accepted
-			\item WA
-			\item Presentation Error
-			\item RTE (what results in RTE?)
-			\item TLE
-			\item Memory limit, both stack and heap
-			\item Output limit
-			\item Illegal function
-			\item Compile error
-			\item Compile time limit exceeded
-			\item Compile memory limit exceeded
-			\item Too late
-		\end{itemize}
-	\item Listing all available binaries\\
-		\texttt{echo \$PATH | tr ':' ' ' | xargs ls | grep -v / | sort | uniq | tr '\char`\\n' ' ' > path.txt}
+\section{Game plan}
+The test session is the one chance to learn how the judge behaves
+before a surprise costs penalty time. Goal: leave with the
+\emph{Results log} (last section) filled in. Split up:
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item \textbf{A, workstation:} type \T{template.cpp}, \T{.vimrc},
+		\T{.bashrc}, \T{build.sh}, \T{hash.sh}; check the hashes;
+		go through \emph{Terminal commands}; test printing.
+	\item \textbf{B, judge:} get \V{AC} on the test problem in C++, then
+		type \T{probe.cpp} and work down the probe table.
+	\item \textbf{C, rules and the rest:} read the rules and team guide,
+		find the judge's \emph{exact compile commands} (languages page),
+		test clarifications, documentation, Python and Java submissions,
+		the scoreboard; then help B.
 \end{itemize}
+If time is short, in this order: (1) \V{AC} in C++ with your template;
+(2) compiler, flags (\T{cinfo.cpp}); (3) time limit (P=17) and judge
+speed (P=30--32); (4) stack (P=15) and heap (P=16); (5) crashes and
+exit codes (P=10--14); (6) output format (P=1--7); (7) the rest.
+
+Rules of thumb:
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item Change one thing per submission. Write down the verdict
+		\emph{and} the shown time and memory at once.
+	\item Open the judging details: some judges show per-test results,
+		run times, exit codes, signals or compiler output.
+	\item Probe only what the rules allow; if unsure, ask a
+		clarification first.
+\end{itemize}
+
+\section{Terminal commands}
+\kactlimport[-l sh]{workstation.sh}
+Also check by hand:
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item Every key: \T{Esc}, \T{Ctrl}, \T{Alt}, F-keys, numpad.
+		Does the layout survive a logout?
+	\item Copy and paste between terminal, editor and browser.
+	\item Two terminals side by side; font size; workspaces.
+	\item Which editors and IDEs exist (vim, emacs, VS~Code, CLion,
+		gedit, Code::Blocks)? Do your settings work in them?
+	\item Documentation: where (browser bookmark, \T{/usr/share/doc},
+		\T{man 3 printf}, \T{pydoc3 heapq}, Java API)? Does search work?
+	\item Printing: command or web page; how long until pages arrive;
+		is the team name on them; does a long line wrap or get cut?
+	\item What is wiped before the contest? Usually the whole home
+		directory, so keep your template on paper.
+\end{itemize}
+
+\section{Judge interface}
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item Submit both ways: web page and command-line client
+		(\T{submit --help}), if any. Is the language guessed from the
+		file extension? What happens with a wrong problem or language?
+	\item Several files in one submission? (P=26 checks whether an extra
+		file is readable at run time.)
+	\item Source code limit: pad a correct solution and submit
+		64~KiB, 256~KiB, 1~MiB:\\
+		\T{(cat a.cpp; yes '// pad' | head -c 200000) > b.cpp}
+	\item Clarifications: send a real one, e.g.\ ``Are the judge machines
+		the same as ours?''. Does an answer or broadcast pop up or beep?
+		Where do announcements appear?
+	\item Scoreboard: does it update; when does it freeze?
+	\item Judging details visible to teams: verdict only, time, memory,
+		per-test results, exit code, compiler output, sample tests?
+	\item Turnaround: how long from submit to verdict?
+	\item Does a \V{CE} cost penalty time? (ICPC: no. Check the rules.)
+	\item Too late: right after the test session ends, submit once.
+		Rejected, or a \V{Too late} verdict?
+\end{itemize}
+
+\section{Judge probes: probe.cpp}
+\begin{enumerate}[noitemsep,leftmargin=*]
+	\item Put the test problem's solution in \T{solve()} (print with
+		\T{cout}, not \T{printf}). Submit with P=0: it must be \V{AC}.
+		Every probe first computes this correct output, so any other
+		verdict comes from the probe itself.
+	\item For each row below, change only \T{P} (and \T{X}), submit,
+		and log the verdict, time and memory.
+	\item Same program locally:\\
+		\T{g++ -O2 -DP=15 -DX=64 probe.cpp -o p \&\& ./p < in; echo \$?}\\
+		Exit 134 = abort, 136 = SIGFPE, 139 = SIGSEGV;
+		\T{kill -l \$((\$?-128))} names the signal.
+	\item Binary search limits with \T{X}: about 5 submissions each.
+		Results come back as verdicts, so the judge need show nothing
+		else. Probes act the same on every test file.
+\end{enumerate}
+{\footnotesize
+\begin{tabular}{@{}r@{\hspace{4pt}}L{0.46\linewidth}L{0.45\linewidth}@{}}
+	\textbf{P} & \textbf{Probe (X)} & \textbf{Expect: meaning} \\ \hline
+	0 & correct output & \V{AC}: baseline \\
+	1 & extra token \T{0} at the end & \V{WA}: junk is rejected \\
+	2 & no output & \V{WA} or \V{No output} \\
+	3 & extra spaces, blank lines, leading newline & \V{AC}: whitespace
+		ignored; \V{PE}/\V{WA}: strict \\
+	4 & no final newline & \V{AC} expected \\
+	5 & \T{\textbackslash r\textbackslash n} line ends & \V{AC}/\V{WA} \\
+	6, 7 & upper/lower case (only if output has letters) &
+		\V{AC}: case-insensitive \\ \hline
+	10 & exit code 1 & \V{RTE}: exit code matters \\
+	11 & \T{assert(0)} & \V{RTE}; \V{AC}: judge sets \T{NDEBUG}! \\
+	12 & uncaught exception & \V{RTE} \\
+	13 & write to null pointer & \V{RTE} (SIGSEGV) \\
+	14 & integer division by 0 & \V{RTE} (SIGFPE) \\ \hline
+	15 & recursion using X MiB of stack; try 8, 64, 256, 1000 &
+		\V{AC}; \V{RTE}: stack too small; \V{MLE}? \\
+	16 & X MiB of heap, all written & \V{AC}; \V{MLE}/\V{RTE}: how
+		MLE looks \\
+	17 & X s of CPU; X=0.1 & \V{AC}/\V{TLE}: exact TL; \V{TLE} at 0.1:
+		\T{clock()} broken \\
+	18 & sleep X s, no CPU & \V{AC}; \V{TLE}: wall-time limit \\
+	19 & X MiB of spaces to stdout & \V{AC}; \V{OLE}: output limit \\
+	20 & X MiB to stderr & \V{AC}: stderr ignored \\ \hline
+	21 & \T{fork()} & \V{AC}/\V{RTE}/illegal function \\
+	22 & \T{system("true")} & \V{AC}/\V{RTE}/illegal function \\
+	25 & CPU has AVX2? (edit the string) & \V{AC} yes, \V{WA} no \\
+	26 & extra file \T{data.txt} readable? & \V{AC} yes, \V{WA} no \\
+	27 & more than one core? & \V{AC} no, \V{WA} yes \\ \hline
+	30 & bench: arithmetic & time $t$ vs X: \V{AC} $t\le X$, \\
+	31 & bench: random memory access & \V{WA} $\le 1.5X$,
+		\V{RTE} $\le 2X$, \\
+	32 & bench: sort $5\cdot10^6$ ints & \V{TLE} slower \\
+\end{tabular}}
+\kactlimport[-l rawcpp]{probe.cpp}
+
+\section{Compiler probes}
+\textbf{cinfo.cpp} gives a \V{CE} on purpose. Read the compiler output:
+gcc version, standard (\T{201703L} = C++17, \T{202002L} = C++20),
+\T{O 1} = optimized, \T{NDEBUG}, \T{\_GLIBCXX\_DEBUG},
+\T{ONLINE\_JUDGE}, \T{avx2 1} = built with \T{-march=native} or
+similar. A macro that is not set prints its own name. If the judge
+hides compiler output, ask yes/no questions with a \V{CE}:
+\T{\#if \_\_cplusplus < 202002L} \T{\#error} \T{\#endif}.
+\kactlimport[-l rawcpp]{cinfo.cpp}
+\textbf{cburn.cpp} compiles to a trivial program but makes the compiler
+work: raise \T{K} (8, 32, 64, 128) until it fails, then compare with the
+local numbers in its header to tell a compile time limit from a compile
+memory limit. Read the message: killed, timeout,
+\T{virtual memory exhausted}, \T{internal compiler error: Killed}. It
+tells you whether big \T{constexpr} tables or heavy templates are safe.
+\kactlimport[-l rawcpp]{cburn.cpp}
+
+\section{Verdicts one by one}
+\textbf{Accepted.} P=0, in every language you may use. The time shown for
+a trivial program is the judge's floor (Java and Python start slowly).
+
+\textbf{Wrong answer.} P=1. Can hide behind: \V{PE} (judges without it
+say \V{WA}); \V{No output} (P=2); an \emph{earlier} test file failing
+differently (many judges stop at the first failure and report that one).
+Floats: a tolerance checker accepts small error and probably \T{-0.000},
+but maybe not \T{1e+06}, which is what \T{cout} prints for large
+doubles: always \T{fixed << setprecision(10)}.
+
+\textbf{Presentation error.} DOMjudge and Kattis have none: the default
+checker compares tokens, ignores extra whitespace and usually case.
+A problem can ask for a strict checker. P=3--7 show the default here.
+Still print exactly as in the statement.
+
+\textbf{Run-time error.} Exit code not 0, even with correct output
+(P=10); \T{abort}/\T{assert} (P=11); uncaught exception (P=12), also
+\T{vector::at}, \T{bad\_alloc}, and the template's \T{cin.exceptions}
+on missing or malformed input; SIGSEGV (P=13: bad pointer, out of
+bounds, stack overflow P=15); SIGFPE (P=14: \T{x/0}, \T{x\%0},
+\T{INT\_MIN/-1}); forbidden system calls (P=21--22); SIGILL from
+\T{\#pragma GCC target("avx2")} on a CPU without it (P=25). Python:
+any exception. Java: exceptions, \T{StackOverflowError},
+\T{System.exit(1)}. If the judge shows exit code or signal, note which
+probe gives which: later it tells you what crashed.
+
+\textbf{Time limit.} P=17: binary search X for the real cutoff (often TL
+plus a small margin, per test file; total over all files can be much
+more). P=18: does sleeping count? A wall-time limit is usually larger
+than the TL. Submit P=17 with X just under TL twice to see how noisy
+timing is. Interactive problems: no flush means both sides wait, so
+\V{TLE} or ``idleness limit'', not \V{WA}.
+
+\textbf{Memory limit.} P=16, binary search X; compare with the stated
+limit. How it shows depends on how the judge limits memory:
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item address-space limit (like \T{ulimit -v}): \T{new} fails, so
+		\T{bad\_alloc}, abort, \V{RTE};
+	\item cgroup limit: process killed, so \V{MLE} or \V{RTE} (SIGKILL);
+	\item swap or garbage collection: \V{TLE} first.
+\end{itemize}
+Memory never written may not count under the 2nd but counts under the
+1st (also big untouched \T{static} arrays). The stack (P=15) is often
+limited on its own (8~MiB is the Linux default!) or set to the memory
+limit; overflow is SIGSEGV, so \V{RTE}, not \V{MLE}. Reproduce locally
+with \T{ulimit -s 8192} or \T{ulimit -v 262144}.
+
+\textbf{Output limit.} P=19 finds it. A loop that prints forever ends in
+\V{OLE}, \V{TLE} or \V{WA} depending on the limit and speed. P=20 with
+X=100: if not \V{AC}, remove debug output to \T{cerr} before submitting.
+
+\textbf{No output.} P=2. Also: printing only to stderr, or exiting with
+\T{\_Exit}/\T{quick\_exit} before \T{cout} is flushed. A crash also
+loses buffered output, but then \V{RTE} is shown.
+
+\textbf{Illegal function.} P=21--22. The judge kills the program with a
+special verdict, gives \V{RTE}, or allows it. Threads: CPU time of all
+threads usually counts.
+
+\textbf{Compile error.} A syntax error; then read whether the compiler
+output is visible. Warnings are fine unless \T{-Werror}. Wrong language
+chosen (C instead of C++) also gives \V{CE}. Java: the public class name
+must match what the judge expects.
+
+\textbf{Compile time / memory limit.} \T{cburn.cpp}. Usually reported as
+\V{CE} with a message, or as a judging error.
+
+\textbf{Too late.} Only testable right at the end; see Judge interface.
+
+\textbf{Judging error / pending forever.} Send a clarification; do not
+keep resubmitting.
+
+\section{Blurry lines}
+{\footnotesize
+\begin{tabular}{@{}L{0.33\linewidth}L{0.29\linewidth}L{0.33\linewidth}@{}}
+	\textbf{Situation} & \textbf{Can show as} & \textbf{Tell apart by} \\
+	\hline
+	correct output, then crash or \T{return 1} & \V{RTE} & P=10--14 \\
+	deep recursion (DFS on a path of $10^6$) & \V{RTE} (SIGSEGV), rarely
+		\V{MLE} & P=15; else iterate or use a big stack \\
+	too much heap & \V{MLE}, \V{RTE}, \V{TLE} & P=16, X just above ML \\
+	reading past the input, wrong input format & \V{RTE} with template
+		(exception), else \V{WA}/\V{TLE} & drop
+		\T{cin.exceptions} locally \\
+	prints in an endless loop & \V{OLE}, \V{TLE}, \V{WA} & P=19 \\
+	interactive without flush & \V{TLE}, idleness & P=18 \\
+	run time close to TL & \V{AC} or \V{TLE}, at random & P=17 twice
+		at 0.9 TL \\
+	failing \T{assert} & \V{RTE}; \V{WA}/\V{AC} with \T{NDEBUG} & P=11 \\
+	\T{\#pragma GCC target("avx2")} & \V{AC}, or \V{RTE} (SIGILL) & P=25 \\
+	undefined behaviour, uninitialized vars & \V{AC} here, \V{WA} on judge
+		& \T{-O2} and \T{-fsanitize} locally \\
+	\T{printf} mixed with \T{cout} (sync off) &
+		\V{WA} (wrong order) & never mix \\
+	float format & \V{WA} or \V{AC} & \T{fixed}, \T{setprecision} \\
+	extra whitespace, case & \V{AC}, \V{PE} or \V{WA} & P=3--7 \\
+	nothing printed & \V{No output} or \V{WA} & P=2 \\
+	TL per test file or total & \V{TLE} or \V{AC} & P=17 at 0.9 TL \\
+	Python deep recursion & \V{RTE} (RecursionError, segfault) &
+		probe.py P=5 \\
+	Java exception in big-stack thread & exit code 0: \V{WA} (or \V{AC}),
+		not \V{RTE} & Main.java P=3 \\
+	Java near heap limit & \V{TLE} (GC) or \V{MLE} & -- \\
+\end{tabular}}
+
+\section{Judge speed}
+Run P=30, 31, 32 locally first: the time is printed to stderr (for
+scale: 0.22, 0.31, 0.33~s on a 2.3~GHz cloud Xeon, \T{g++ -O2}). Submit
+with X = local time: \V{AC} means the judge is at least as fast,
+\V{WA} up to 1.5 times slower, \V{RTE} up to 2 times, \V{TLE} slower
+still. Halve or double X to narrow it down. P=30 measures plain
+arithmetic, P=31 cache misses (big segment trees, hashing, random
+access), P=32 typical STL. Result: ``judge $\approx c\,\times$ here'';
+use $c$ to decide whether $10^8$--$10^9$ steps fit. Python: probe.py
+P=6 with X = local time.
+
+\section{Other languages}
+\kactlimport[-l rawpy]{probe.py}
+\kactlimport[-l raw]{Main.java}
+Java: P=1 shows whether a 256~MiB thread stack works; P=11 (no thread)
+shows the default stack. An exception in the thread exits with code 0
+(P=3), so it shows as \V{WA}, not \V{RTE}.
+
+\section{Emulate the judge locally}
+Try these once on the contest machine, so they are ready later.
+\kactlimport[-l sh]{emulate.sh}
+
+\section{Results log}
+{\small
+\renewcommand{\arraystretch}{1.9}
+\begin{tabular}{@{}L{0.42\linewidth}p{0.56\linewidth}@{}}
+	compiler, version, std & \fillin \\
+	\T{-O2}? \T{NDEBUG}? \T{-march}? & \fillin \\
+	Python / PyPy / Java versions & \fillin \\
+	time limit; per file? & \fillin \\
+	wall-time limit (P=18) & \fillin \\
+	memory limit; MLE shows as & \fillin \\
+	stack limit; overflow shows as & \fillin \\
+	output limit; stderr OK? & \fillin \\
+	whitespace / case / CRLF & \fillin \\
+	exit 1 / assert / exception & \fillin \\
+	segfault / div by 0 & \fillin \\
+	fork, system, files, threads & \fillin \\
+	AVX2? cores? & \fillin \\
+	speed vs here (30/31/32) & \fillin \\
+	source size limit & \fillin \\
+	CE output visible? limits? & \fillin \\
+	Python recursion; Java stack & \fillin \\
+	printing; clarifications & \fillin \\
+	files kept until contest? & \fillin \\
+	notes & \fillin \\
+	 & \fillin \\
+	 & \fillin \\
+\end{tabular}}
