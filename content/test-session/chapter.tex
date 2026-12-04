@@ -2,44 +2,66 @@
 \chapter{Test session}
 \section*{Part 1: How to use this sheet}
 The test session is the one chance to learn how the judge behaves before a
-surprise costs penalty time. This sheet is cut into \textbf{modules}
-M1--M15. Each module is a card that you can do on its own:
-\begin{itemize}[noitemsep,leftmargin=*]
-	\item \textbf{Who}: A, B or C (any split works; swap names freely).
-		``kbd'' means it needs the keyboard.
-	\item \textbf{Time}: rough minutes. \textbf{Priority}: \emph{Must},
-		\emph{Should}, \emph{Optional}. Short on time? Do only the Musts.
-	\item \textbf{Needs}: modules that must be done first.
-	\item \textbf{Steps} with boxes to tick, then \textbf{Log}: the rows of
-		the results log (R4) to fill in right away.
-\end{itemize}
-Part~3 is reference: the probe program (R1), every verdict (R2), the
-blurry lines between verdicts (R3) and the results log (R4).
+surprise costs penalty time.
 
-\textbf{One computer.} Only one person types at a time. Plan around it:
-submissions are queued, so B fires a batch, hands over the keyboard,
-and reads the verdicts later. Off-keyboard work (reading, solving on
-paper, logging) runs in parallel.
+\head{Three roles, one keyboard}
+Only \textbf{D} touches the keyboard, for the whole session. The other
+two never wait for it: they prepare on paper what D will type next, and
+read and log what D's screen shows.
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item \textbf{D, driver}: types, runs, submits; reads the screen out
+		loud. Pick whoever types the template at the start of the contest.
+	\item \textbf{P, prober}: owns the judge experiments (M4--M6, M9, M10,
+		M14). Writes \T{solve()} on paper, calls out each \T{P} and \T{X}
+		for D to submit, reads the verdicts, fills tracker R5 and picks the
+		next X.
+	\item \textbf{N, notes}: owns everything else. Reads the rules and docs,
+		writes the Python and Java code on paper (M12), leads M13, checks
+		D's typing (hashes), fills results log R4, keeps the time.
+\end{itemize}
+Submissions are queued, so D submits a batch and moves on to the next
+module; P reads the verdicts as they arrive.
 
 \head{Timeline (90 minutes)}
 {\footnotesize
-\begin{tabular}{@{}L{0.17\linewidth}L{0.38\linewidth}L{0.43\linewidth}@{}}
-	\textbf{Minute} & \textbf{At the keyboard} & \textbf{Off the keyboard}
-	\\ \hline
-	0--15 & A: M1, M2, M3 & B: solve the test problem on paper.
-		C: M13 (read rules, find the languages page) \\
-	15--30 & B: M4 (type probe.cpp, \V{AC}), M5 & A: check M3 hashes
-		against the printout. C: prepare M12 on paper \\
-	30--40 & B: M6 (fire Round 1, $\sim$20 submissions) & A, C: log
-		verdicts as they arrive \\
-	40--50 & A: M7, M8 & B: read Round 1, plan Round 2 \\
-	50--70 & B: M9, M10 (fire, hand over); A: M11 in between & C: log;
-		B refines X values \\
-	70--85 & C: M12, M13 (submit, print, clarify) & A, B: M14 if time
-		\\
-	85--90 & all: M15 wrap-up & \\
+\begin{tabular}{@{}L{0.10\linewidth}L{0.27\linewidth}L{0.28\linewidth}
+	L{0.28\linewidth}@{}}
+	\textbf{Min.} & \textbf{D (keyboard)} & \textbf{P (prober)} &
+	\textbf{N (notes)} \\ \hline
+	0--10 & M1, M2 & solve the test problem on paper & read rules and team
+		guide (M13); log M1, M2 \\
+	10--25 & M3: template, rc files, scripts & plan Round 1 (R5 is
+		pre-filled) & check each hash against the notebook; log M3 \\
+	25--40 & M4: type probe.cpp, submit P=0; M5 & read \T{solve()} to D;
+		read the compiler output & write probe.py and Main.java
+		solutions on paper \\
+	40--50 & M6: submit Round 1 as P calls it & call each P, X; tick R5 &
+		log; keep time \\
+	50--60 & M7, M8 while Round 1 is judged & read verdicts, plan Round 2
+		& log M6--M8 \\
+	60--75 & M9, M10; M11 in the gaps & call X values, narrow down & log
+		M9, M10 \\
+	75--85 & M12, M13; M14 if time & M14: call K values & call M12
+		probes; lead M13 \\
+	85--90 & \multicolumn{3}{l}{M15: all three together} \\
 \end{tabular}}
 \par\smallskip
+\head{Reading a module card}
+Modules M1--M15 are cards you can do on their own:
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item \textbf{Who}: the role that types, and the role that leads (see
+		below). ``D + P'' means D types and P decides what to type.
+	\item \textbf{Time}: rough minutes. \textbf{Priority}: \emph{Must},
+		\emph{Should}, \emph{Optional}. Short on time? Do only the Musts.
+	\item \textbf{Needs}: modules that must be done first.
+	\item \textbf{Meanwhile}: what the two who are not typing do.
+	\item \textbf{Steps} with boxes to tick, then \textbf{Log}: the rows
+		of the results log (R4) to fill in right away.
+\end{itemize}
+Part~3 is reference: the probe program (R1), every verdict (R2), the
+blurry lines between verdicts (R3). The last page is the worksheet
+(results log R4, submission trackers R5).
+
 \textbf{Only 60 minutes?} Do the Musts in this order: M1, M3, M4, M5,
 M6, M9, M13, M15.
 
@@ -51,7 +73,8 @@ clarification first.
 
 \section*{Part 2: Modules}
 
-\module{M1}{Login, keyboard, screen}{A, kbd}{5}{Must}{--}
+\module{M1}{Login, keyboard, screen}{D + N}{5}{Must}{--}
+\meanwhile{P solves the test problem on paper; N reads the rules (M13) and ticks this card.}
 \begin{steps}
 	\item Log in; note where the username and password came from.
 	\item \T{setxkbmap -query}; wrong layout: \T{setxkbmap us}.
@@ -66,7 +89,8 @@ clarification first.
 \end{steps}
 \logit{keyboard, editors.}
 
-\module{M2}{Machine and limits}{A, kbd}{5}{Must}{--}
+\module{M2}{Machine and limits}{D + N}{5}{Must}{--}
+\meanwhile{N logs CPU, cores and stack while D reads them out.}
 \kactlimport[-l sh]{machine.sh}
 \why{the CPU flags say whether \T{\#pragma GCC target} is safe
 \emph{locally}; the judge may differ (M6, P=25). \T{ulimit -s} is the
@@ -74,7 +98,8 @@ stack your local tests get: if it is 8~MiB, a deep DFS crashes here even
 when it would pass on the judge.}
 \logit{CPU, cores, stack (soft and hard), contest clock.}
 
-\module{M3}{Your files}{A, kbd}{15}{Must}{M1}
+\module{M3}{Your files}{D + N}{15}{Must}{M1}
+\meanwhile{N checks each hash against the notebook; P plans Round 1.}
 \begin{steps}
 	\item Type \T{template.cpp}, \T{.vimrc}, \T{.bashrc}, \T{build.sh},
 		\T{hash.sh} from chapter~1 of the notebook.
@@ -88,11 +113,12 @@ when it would pass on the judge.}
 \end{steps}
 \logit{files kept?}
 
-\module{M4}{Baseline AC with probe.cpp}{B, kbd}{15}{Must}{solution on
-paper}
+\module{M4}{Baseline AC with probe.cpp}{D + P}{15}{Must}{M1}
+\meanwhile{N writes the probe.py and Main.java solutions on paper.}
 \begin{steps}
-	\item Type \T{probe.cpp} (R1). Put the test problem's solution in
-		\T{solve()}, printing with \T{cout}, not \T{printf}.
+	\item P: write the test problem's solution for \T{solve()} on paper,
+		printing with \T{cout}, not \T{printf}.
+	\item D: type \T{probe.cpp} (R1) with that \T{solve()}; P checks.
 	\item Locally: \T{g++ -O2 probe.cpp -o p \&\& ./p < 1.in | diff -w -
 		1.ans}
 	\item Sanity check a few probes locally:
@@ -112,7 +138,8 @@ for p in 1 10 13; do g++ -O2 -DP=$p probe.cpp -o p
 \end{steps}
 \logit{judging details, verdict delay.}
 
-\module{M5}{Compiler and flags}{B, kbd}{5}{Must}{M4}
+\module{M5}{Compiler and flags}{D + P}{5}{Must}{M4}
+\meanwhile{N logs; P reads the compiler output to N.}
 \begin{steps}
 	\item Submit \T{cinfo.cpp} as it is. A \V{CE} is the goal.
 	\item Read the compiler output: gcc version, \T{std} (\T{201703L} =
@@ -127,7 +154,8 @@ for p in 1 10 13; do g++ -O2 -DP=$p probe.cpp -o p
 \kactlimport[-l rawcpp]{cinfo.cpp}
 \logit{compiler, std, flags, CE output visible?}
 
-\module{M6}{Round 1: the fixed probes}{B, kbd}{10}{Must}{M4}
+\module{M6}{Round 1: the fixed probes}{D + P}{10}{Must}{M4}
+\meanwhile{P calls each row and ticks R5; N keeps time.}
 Submit every row at once, one after another: only \T{P} (and \T{X})
 changes. Do not wait for verdicts. Write the submission order on paper.
 {\footnotesize
@@ -158,18 +186,21 @@ changes. Do not wait for verdicts. Write the submission order on paper.
 \end{tabular}}
 \logit{output format, crashes, sandbox, AVX2, cores.}
 
-\module{M7}{Toolchain}{A, kbd}{5}{Should}{--}
+\module{M7}{Toolchain}{D + N}{5}{Should}{--}
+\meanwhile{P reads Round 1 verdicts and plans the Round 2 X values.}
 \kactlimport[-l sh]{toolchain.sh}
 \why{the default \T{std} is what you get without \T{-std}; the judge's
 flags (M5) may differ from yours.}
 \logit{languages and versions.}
 
-\module{M8}{Debugging tools}{A, kbd}{5}{Should}{--}
+\module{M8}{Debugging tools}{D + N}{5}{Should}{--}
+\meanwhile{P keeps reading verdicts; N logs them in R4.}
 \kactlimport[-l sh]{debugtools.sh}
 \why{if ASan fails here (missing library, no ptrace), drop it from
 \T{build.sh} now rather than during the contest.}
 
-\module{M9}{Round 2: limits by binary search}{B, kbd}{20}{Must}{M6}
+\module{M9}{Round 2: limits by binary search}{D + P}{20}{Must}{M6}
+\meanwhile{N logs each limit as P settles it.}
 Use the test problem's stated time limit TL and memory limit ML. Fire
 the first column of X values at once, then narrow down with the next.
 {\footnotesize
@@ -194,7 +225,8 @@ the first column of X values at once, then narrow down with the next.
 \end{steps}
 \logit{time, wall time, memory, stack, output.}
 
-\module{M10}{Judge speed}{B, kbd}{10}{Should}{M4}
+\module{M10}{Judge speed}{D + P}{10}{Should}{M4}
+\meanwhile{N logs; P works out the factor $c$.}
 \begin{steps}
 	\item Locally: \T{g++ -O2 -DP=30 probe.cpp -o p \&\& ./p < 1.in}
 		prints the time $t$ to stderr. Same for P=31, 32.
@@ -209,12 +241,14 @@ Result: ``judge $\approx c\,\times$ here''. Use $c$ to decide whether
 $10^8$--$10^9$ steps fit.
 \logit{speed factor.}
 
-\module{M11}{Emulate the judge locally}{A, kbd}{10}{Should}{M3}
+\module{M11}{Emulate the judge locally}{D}{10}{Should}{M3}
+\meanwhile{P and N log the last verdicts and catch up on R4.}
 Try each once now, so they work when you need them.
 \kactlimport[-l sh]{emulate.sh}
 \why{the limits from M9 go into the \T{ulimit} line.}
 
-\module{M12}{Python and Java}{C, kbd}{15}{Should}{M4}
+\module{M12}{Python and Java}{D + N}{15}{Should}{M4}
+\meanwhile{P narrows down whatever M9 left open.}
 \begin{steps}
 	\item Put the solution at the top of \T{probe.py}; submit P=0
 		(\V{AC}), then P=1--6.
@@ -229,7 +263,8 @@ shows the default stack. An exception in the thread exits with code 0
 (P=3), so it shows as \V{WA}, not \V{RTE}.
 \logit{Python/Java versions, recursion, Java stack.}
 
-\module{M13}{Judge interface, printing, docs}{C, part kbd}{10}{Must}{--}
+\module{M13}{Judge interface, printing, docs}{D + N}{10}{Must}{--}
+\meanwhile{P watches for verdicts and announcements.}
 \begin{steps}
 	\item Rules and team guide: languages page with exact compile
 		commands; does a \V{CE} cost penalty? (ICPC: no.)
@@ -251,7 +286,8 @@ shows the default stack. An exception in the thread exits with code 0
 \end{steps}
 \logit{source limit, printing, clarifications.}
 
-\module{M14}{Compile limits}{B, kbd}{5}{Optional}{M5}
+\module{M14}{Compile limits}{D + P}{5}{Optional}{M5}
+\meanwhile{N fills the empty rows of R4.}
 \begin{steps}
 	\item Submit \T{cburn.cpp} with K = 8, 32, 64, 128 until it fails.
 	\item Compare with the local numbers in its header to tell a compile
@@ -312,75 +348,49 @@ full list of probes:
 \kactlimport[-l rawcpp]{probe.cpp}
 
 \head{R2\quad Verdicts one by one}
-\textbf{Accepted.} P=0, in every language you may use. The time shown for
-a trivial program is the judge's floor (Java and Python start slowly).
+\textbf{AC.} P=0, in each language. Its time is the judge's floor.
 
-\textbf{Wrong answer.} P=1. Can hide behind: \V{PE} (judges without it
-say \V{WA}); \V{No output} (P=2); an \emph{earlier} test file failing
-differently (many judges stop at the first failure and report that one).
-Floats: a tolerance checker accepts small error and probably \T{-0.000},
-but maybe not \T{1e+06}, which is what \T{cout} prints for large
-doubles: always \T{fixed << setprecision(10)}.
+\textbf{WA.} P=1. Judges usually report the \emph{first} failing test, so
+a \V{WA} can hide a later \V{TLE} and the reverse. Floats: \T{cout}
+prints large doubles as \T{1e+06}; use \T{fixed << setprecision(10)}.
 
-\textbf{Presentation error.} DOMjudge and Kattis have none: the default
-checker compares tokens, ignores extra whitespace and usually case.
-A problem can ask for a strict checker. P=3--7 show the default here.
-Still print exactly as in the statement.
+\textbf{PE.} DOMjudge and Kattis have none: tokens are compared,
+whitespace and usually case ignored, unless the problem asks for a strict
+checker (P=3--7). Still copy the sample format.
 
-\textbf{Run-time error.} Exit code not 0, even with correct output
-(P=10); \T{abort}/\T{assert} (P=11); uncaught exception (P=12), also
-\T{vector::at}, \T{bad\_alloc}, and the template's \T{cin.exceptions}
-on missing or malformed input; SIGSEGV (P=13: bad pointer, out of
-bounds, stack overflow P=15); SIGFPE (P=14: \T{x/0}, \T{x\%0},
-\T{INT\_MIN/-1}); forbidden system calls (P=21--22); SIGILL from
-\T{\#pragma GCC target("avx2")} on a CPU without it (P=25). Python:
-any exception. Java: exceptions, \T{StackOverflowError},
-\T{System.exit(1)}. If the judge shows exit code or signal, note which
-probe gives which: later it tells you what crashed.
+\textbf{RTE.} Exit code not 0, even with correct output (P=10);
+\T{abort}, \T{assert} (11); uncaught exception, also \T{vector::at},
+\T{bad\_alloc} and the template's \T{cin.exceptions} on bad input (12);
+SIGSEGV: bad pointer, out of bounds, stack overflow (13, 15); SIGFPE:
+\T{x/0}, \T{x\%0}, \T{INT\_MIN/-1} (14); forbidden calls (21, 22); SIGILL
+from an unsupported \T{\#pragma GCC target} (25). Python: any exception.
+Java: exceptions, \T{StackOverflowError}, \T{System.exit(1)}. If the
+judge shows exit codes or signals, note which probe gives which.
 
-\textbf{Time limit.} P=17: binary search X for the real cutoff (often TL
-plus a small margin, per test file; total over all files can be much
-more). P=18: does sleeping count? A wall-time limit is usually larger
-than the TL. Interactive problems: no flush means both sides wait, so
-\V{TLE} or ``idleness limit'', not \V{WA}.
+\textbf{TLE.} Usually per test file, plus a small margin (P=17). The
+wall-time limit is larger (P=18). Interactive without flush: \V{TLE} or
+``idleness'', not \V{WA}.
 
-\textbf{Memory limit.} P=16. How it shows depends on how the judge limits
-memory:
-\begin{itemize}[noitemsep,leftmargin=*]
-	\item address-space limit (like \T{ulimit -v}): \T{new} fails, so
-		\T{bad\_alloc}, abort, \V{RTE};
-	\item cgroup limit: process killed, so \V{MLE} or \V{RTE} (SIGKILL);
-	\item swap or garbage collection: \V{TLE} first.
-\end{itemize}
-Memory never written may not count under the 2nd but counts under the
-1st (also big untouched \T{static} arrays). The stack (P=15) is often
-limited on its own (8~MiB is the Linux default!) or set to the memory
-limit; overflow is SIGSEGV, so \V{RTE}, not \V{MLE}.
+\textbf{MLE.} Address-space limit (like \T{ulimit -v}): \T{new} fails,
+so \V{RTE}. cgroup limit: killed, so \V{MLE} or \V{RTE}. Swap or garbage
+collection: \V{TLE}. Memory never written counts only under the first.
+Stack overflow is SIGSEGV, so \V{RTE}; 8~MiB is the Linux default.
 
-\textbf{Output limit.} P=19 finds it. A loop that prints forever ends in
-\V{OLE}, \V{TLE} or \V{WA} depending on the limit and speed. P=20 with
-X=100: if not \V{AC}, remove debug output to \T{cerr} before submitting.
+\textbf{OLE.} P=19. Endless printing ends in \V{OLE}, \V{TLE} or \V{WA}.
+stderr (P=20) is usually ignored; if not, delete debug output.
 
-\textbf{No output.} P=2. Also: printing only to stderr, or exiting with
-\T{\_Exit}/\T{quick\_exit} before \T{cout} is flushed. A crash also
-loses buffered output, but then \V{RTE} is shown.
+\textbf{No output.} P=2. Also: printing only to stderr, or \T{\_Exit}
+before \T{cout} is flushed.
 
-\textbf{Illegal function.} P=21--22. The judge kills the program with a
-special verdict, gives \V{RTE}, or allows it. Threads: CPU time of all
-threads usually counts.
+\textbf{Illegal function.} P=21, 22: a special verdict, \V{RTE}, or
+allowed. CPU time of all threads usually counts.
 
-\textbf{Compile error.} A syntax error; then read whether the compiler
-output is visible. Warnings are fine unless \T{-Werror}. Wrong language
-chosen (C instead of C++) also gives \V{CE}. Java: the public class name
-must match what the judge expects.
+\textbf{CE.} Also from choosing the wrong language, or a Java class name
+the judge does not expect. Compile time and memory limits (M14) show as
+\V{CE} or a judging error.
 
-\textbf{Compile time / memory limit.} \T{cburn.cpp} (M14). Usually
-reported as \V{CE} with a message, or as a judging error.
-
-\textbf{Too late.} Only testable right at the end (M15).
-
-\textbf{Judging error / pending forever.} Send a clarification; do not
-keep resubmitting.
+\textbf{Too late}: M15. \textbf{Judging error}, pending forever: send a
+clarification, do not keep resubmitting.
 
 \head{R3\quad Blurry lines}
 {\footnotesize
