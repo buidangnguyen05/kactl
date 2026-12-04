@@ -3,9 +3,30 @@
 \usepackage{array}
 \kactlcontentdir{content}
 
+% Helpers for chapter.tex (here, so they survive restarting the columns).
+\newcommand{\T}[1]{\texttt{#1}}
+\newcommand{\V}[1]{\textbf{#1}} % a verdict
+\newcommand{\fillin}{\hrulefill}
+\setlength{\tabcolsep}{2pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A heading with fixed spacing; kactl's \subsection has negative glue.
+\newcommand{\head}[1]{\par\myneedspace{6\baselineskip}\vspace{5pt}%
+	\noindent{\large\bfseries #1}\par\nobreak\vspace{2pt}}
+% A module: \module{M1}{Title}{who}{minutes}{priority}{needs}
+\newcommand{\module}[6]{\head{#1\quad #2}
+	\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+	\small\textbf{Who:} #3\hfill\textbf{Time:} #4 min\hfill
+	\textbf{#5}\hfill\textbf{Needs:} #6}}\par\nobreak\vspace{2pt}}
+\newenvironment{steps}{\begin{itemize}[label=$\square$,noitemsep,
+	topsep=2pt,leftmargin=*]}{\end{itemize}}
+\newcommand{\logit}[1]{\par\noindent\textit{Log (R4):} #1\par}
+\newcommand{\why}[1]{\par\noindent\textit{Why:} #1\par}
+
+
 \university{i love my life}{Nanyang Technological University}{ntu}
 
 \begin{document}
+	\raggedcolumns
 	\begin{multicols*}{3}
 	\kactlchapter{test-session}
 	\end{multicols*}

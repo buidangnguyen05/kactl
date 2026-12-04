@@ -1,154 +1,317 @@
 \appendix
 \chapter{Test session}
-% Short helpers for this chapter only.
-\newcommand{\T}[1]{\texttt{#1}}
-\newcommand{\V}[1]{\textbf{#1}} % a verdict
-\newcommand{\fillin}{\hrulefill}
-\setlength{\tabcolsep}{2pt}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-
-\section{Game plan}
-The test session is the one chance to learn how the judge behaves
-before a surprise costs penalty time. Goal: leave with the
-\emph{Results log} (last section) filled in. Split up:
+\section*{Part 1: How to use this sheet}
+The test session is the one chance to learn how the judge behaves before a
+surprise costs penalty time. This sheet is cut into \textbf{modules}
+M1--M15. Each module is a card that you can do on its own:
 \begin{itemize}[noitemsep,leftmargin=*]
-	\item \textbf{A, workstation:} type \T{template.cpp}, \T{.vimrc},
-		\T{.bashrc}, \T{build.sh}, \T{hash.sh}; check the hashes;
-		go through \emph{Terminal commands}; test printing.
-	\item \textbf{B, judge:} get \V{AC} on the test problem in C++, then
-		type \T{probe.cpp} and work down the probe table.
-	\item \textbf{C, rules and the rest:} read the rules and team guide,
-		find the judge's \emph{exact compile commands} (languages page),
-		test clarifications, documentation, Python and Java submissions,
-		the scoreboard; then help B.
+	\item \textbf{Who}: A, B or C (any split works; swap names freely).
+		``kbd'' means it needs the keyboard.
+	\item \textbf{Time}: rough minutes. \textbf{Priority}: \emph{Must},
+		\emph{Should}, \emph{Optional}. Short on time? Do only the Musts.
+	\item \textbf{Needs}: modules that must be done first.
+	\item \textbf{Steps} with boxes to tick, then \textbf{Log}: the rows of
+		the results log (R4) to fill in right away.
 \end{itemize}
-If time is short, in this order: (1) \V{AC} in C++ with your template;
-(2) compiler, flags (\T{cinfo.cpp}); (3) time limit (P=17) and judge
-speed (P=30--32); (4) stack (P=15) and heap (P=16); (5) crashes and
-exit codes (P=10--14); (6) output format (P=1--7); (7) the rest.
+Part~3 is reference: the probe program (R1), every verdict (R2), the
+blurry lines between verdicts (R3) and the results log (R4).
 
-Rules of thumb:
-\begin{itemize}[noitemsep,leftmargin=*]
-	\item Change one thing per submission. Write down the verdict
-		\emph{and} the shown time and memory at once.
-	\item Open the judging details: some judges show per-test results,
-		run times, exit codes, signals or compiler output.
-	\item Probe only what the rules allow; if unsure, ask a
-		clarification first.
-\end{itemize}
+\textbf{One computer.} Only one person types at a time. Plan around it:
+submissions are queued, so B fires a batch, hands over the keyboard,
+and reads the verdicts later. Off-keyboard work (reading, solving on
+paper, logging) runs in parallel.
 
-\section{Terminal commands}
-\kactlimport[-l sh]{workstation.sh}
-Also check by hand:
-\begin{itemize}[noitemsep,leftmargin=*]
-	\item Every key: \T{Esc}, \T{Ctrl}, \T{Alt}, F-keys, numpad.
-		Does the layout survive a logout?
-	\item Copy and paste between terminal, editor and browser.
-	\item Two terminals side by side; font size; workspaces.
-	\item Which editors and IDEs exist (vim, emacs, VS~Code, CLion,
-		gedit, Code::Blocks)? Do your settings work in them?
-	\item Documentation: where (browser bookmark, \T{/usr/share/doc},
-		\T{man 3 printf}, \T{pydoc3 heapq}, Java API)? Does search work?
-	\item Printing: command or web page; how long until pages arrive;
-		is the team name on them; does a long line wrap or get cut?
-	\item What is wiped before the contest? Usually the whole home
-		directory, so keep your template on paper.
-\end{itemize}
-
-\section{Judge interface}
-\begin{itemize}[noitemsep,leftmargin=*]
-	\item Submit both ways: web page and command-line client
-		(\T{submit --help}), if any. Is the language guessed from the
-		file extension? What happens with a wrong problem or language?
-	\item Several files in one submission? (P=26 checks whether an extra
-		file is readable at run time.)
-	\item Source code limit: pad a correct solution and submit
-		64~KiB, 256~KiB, 1~MiB:\\
-		\T{(cat a.cpp; yes '// pad' | head -c 200000) > b.cpp}
-	\item Clarifications: send a real one, e.g.\ ``Are the judge machines
-		the same as ours?''. Does an answer or broadcast pop up or beep?
-		Where do announcements appear?
-	\item Scoreboard: does it update; when does it freeze?
-	\item Judging details visible to teams: verdict only, time, memory,
-		per-test results, exit code, compiler output, sample tests?
-	\item Turnaround: how long from submit to verdict?
-	\item Does a \V{CE} cost penalty time? (ICPC: no. Check the rules.)
-	\item Too late: right after the test session ends, submit once.
-		Rejected, or a \V{Too late} verdict?
-\end{itemize}
-
-\section{Judge probes: probe.cpp}
-\begin{enumerate}[noitemsep,leftmargin=*]
-	\item Put the test problem's solution in \T{solve()} (print with
-		\T{cout}, not \T{printf}). Submit with P=0: it must be \V{AC}.
-		Every probe first computes this correct output, so any other
-		verdict comes from the probe itself.
-	\item For each row below, change only \T{P} (and \T{X}), submit,
-		and log the verdict, time and memory.
-	\item Same program locally:\\
-		\T{g++ -O2 -DP=15 -DX=64 probe.cpp -o p \&\& ./p < in; echo \$?}\\
-		Exit 134 = abort, 136 = SIGFPE, 139 = SIGSEGV;
-		\T{kill -l \$((\$?-128))} names the signal.
-	\item Binary search limits with \T{X}: about 5 submissions each.
-		Results come back as verdicts, so the judge need show nothing
-		else. Probes act the same on every test file.
-\end{enumerate}
+\head{Timeline (90 minutes)}
 {\footnotesize
-\begin{tabular}{@{}r@{\hspace{4pt}}L{0.46\linewidth}L{0.45\linewidth}@{}}
-	\textbf{P} & \textbf{Probe (X)} & \textbf{Expect: meaning} \\ \hline
-	0 & correct output & \V{AC}: baseline \\
-	1 & extra token \T{0} at the end & \V{WA}: junk is rejected \\
-	2 & no output & \V{WA} or \V{No output} \\
-	3 & extra spaces, blank lines, leading newline & \V{AC}: whitespace
-		ignored; \V{PE}/\V{WA}: strict \\
+\begin{tabular}{@{}L{0.17\linewidth}L{0.38\linewidth}L{0.43\linewidth}@{}}
+	\textbf{Minute} & \textbf{At the keyboard} & \textbf{Off the keyboard}
+	\\ \hline
+	0--15 & A: M1, M2, M3 & B: solve the test problem on paper.
+		C: M13 (read rules, find the languages page) \\
+	15--30 & B: M4 (type probe.cpp, \V{AC}), M5 & A: check M3 hashes
+		against the printout. C: prepare M12 on paper \\
+	30--40 & B: M6 (fire Round 1, $\sim$20 submissions) & A, C: log
+		verdicts as they arrive \\
+	40--50 & A: M7, M8 & B: read Round 1, plan Round 2 \\
+	50--70 & B: M9, M10 (fire, hand over); A: M11 in between & C: log;
+		B refines X values \\
+	70--85 & C: M12, M13 (submit, print, clarify) & A, B: M14 if time
+		\\
+	85--90 & all: M15 wrap-up & \\
+\end{tabular}}
+\par\smallskip
+\textbf{Only 60 minutes?} Do the Musts in this order: M1, M3, M4, M5,
+M6, M9, M13, M15.
+
+\textbf{Rules of thumb.} Change one thing per submission. Log the
+verdict \emph{and} the shown time and memory at once. Open the judging
+details: some judges show per-test results, exit codes, signals or
+compiler output. Probe only what the rules allow; if unsure, ask a
+clarification first.
+
+\section*{Part 2: Modules}
+
+\module{M1}{Login, keyboard, screen}{A, kbd}{5}{Must}{--}
+\begin{steps}
+	\item Log in; note where the username and password came from.
+	\item \T{setxkbmap -query}; wrong layout: \T{setxkbmap us}.
+	\item Type \lstinline!|\~`{}[]<>^#$@&%! in a terminal; every key works?
+	\item \T{Esc}, \T{Ctrl}, \T{Alt}, F-keys, numpad; does a held key
+		repeat?
+	\item Open two terminals, the editor and the judge page side by side;
+		set the font size.
+	\item Copy and paste between terminal, editor and browser.
+	\item Which editors and IDEs exist (vim, emacs, VS~Code, CLion, gedit,
+		Code::Blocks)?
+\end{steps}
+\logit{keyboard, editors.}
+
+\module{M2}{Machine and limits}{A, kbd}{5}{Must}{--}
+\kactlimport[-l sh]{machine.sh}
+\why{the CPU flags say whether \T{\#pragma GCC target} is safe
+\emph{locally}; the judge may differ (M6, P=25). \T{ulimit -s} is the
+stack your local tests get: if it is 8~MiB, a deep DFS crashes here even
+when it would pass on the judge.}
+\logit{CPU, cores, stack (soft and hard), contest clock.}
+
+\module{M3}{Your files}{A, kbd}{15}{Must}{M1}
+\begin{steps}
+	\item Type \T{template.cpp}, \T{.vimrc}, \T{.bashrc}, \T{build.sh},
+		\T{hash.sh} from chapter~1 of the notebook.
+	\item \T{chmod +x build.sh hash.sh}; open a new terminal: does
+		\T{.bashrc} load (aliases, \T{ulimit -s unlimited})?
+	\item \T{./hash.sh template.cpp} matches the printed hash; try
+		\T{:Hash} in vim.
+	\item \T{./build.sh a.cpp < in} compiles and runs (ASan included).
+	\item \T{touch \textasciitilde/keep-test}, log out and in: is it still
+		there? (Before the contest everything is usually wiped.)
+\end{steps}
+\logit{files kept?}
+
+\module{M4}{Baseline AC with probe.cpp}{B, kbd}{15}{Must}{solution on
+paper}
+\begin{steps}
+	\item Type \T{probe.cpp} (R1). Put the test problem's solution in
+		\T{solve()}, printing with \T{cout}, not \T{printf}.
+	\item Locally: \T{g++ -O2 probe.cpp -o p \&\& ./p < 1.in | diff -w -
+		1.ans}
+	\item Sanity check a few probes locally:
+\begin{lstlisting}[language=bash]
+for p in 1 10 13; do g++ -O2 -DP=$p probe.cpp -o p
+  ./p < 1.in; echo "P=$p exit $?"; done
+\end{lstlisting}
+		134 = abort, 136 = SIGFPE, 139 = SIGSEGV;
+		\T{kill -l \$((\$?-128))} names the signal.
+	\item Submit with P=0. It must be \V{AC}: every later probe prints this
+		same correct output first, so any other verdict comes from the
+		probe itself.
+	\item Open the judging details: what is shown (time, memory, per-test
+		results, exit code)? The time shown for this trivial run is the
+		judge's floor.
+	\item Note how long a verdict takes to arrive.
+\end{steps}
+\logit{judging details, verdict delay.}
+
+\module{M5}{Compiler and flags}{B, kbd}{5}{Must}{M4}
+\begin{steps}
+	\item Submit \T{cinfo.cpp} as it is. A \V{CE} is the goal.
+	\item Read the compiler output: gcc version, \T{std} (\T{201703L} =
+		C++17, \T{202002L} = C++20), \T{O 1} = optimized, \T{NDEBUG},
+		\T{\_GLIBCXX\_DEBUG}, \T{ONLINE\_JUDGE}, \T{avx2 1} = built with
+		\T{-march=native} or similar. A macro that is not set prints its
+		own name.
+	\item No compiler output shown? Ask yes/no questions with a \V{CE}:
+		\T{\#if \_\_cplusplus < 202002L}, \T{\#error}, \T{\#endif}.
+	\item Compare with the languages page and with local \T{g++ --version}.
+\end{steps}
+\kactlimport[-l rawcpp]{cinfo.cpp}
+\logit{compiler, std, flags, CE output visible?}
+
+\module{M6}{Round 1: the fixed probes}{B, kbd}{10}{Must}{M4}
+Submit every row at once, one after another: only \T{P} (and \T{X})
+changes. Do not wait for verdicts. Write the submission order on paper.
+{\footnotesize
+\begin{tabular}{@{}r@{\hspace{4pt}}L{0.40\linewidth}L{0.51\linewidth}@{}}
+	\textbf{P} & \textbf{What it does} & \textbf{Verdict: meaning} \\
+	\hline
+	1 & extra token \T{0} & \V{WA}: junk rejected \\
+	2 & prints nothing & \V{WA} or \V{No output} \\
+	3 & extra spaces and blank lines & \V{AC}: whitespace ignored;
+		\V{PE}/\V{WA}: strict \\
 	4 & no final newline & \V{AC} expected \\
-	5 & \T{\textbackslash r\textbackslash n} line ends & \V{AC}/\V{WA} \\
-	6, 7 & upper/lower case (only if output has letters) &
-		\V{AC}: case-insensitive \\ \hline
-	10 & exit code 1 & \V{RTE}: exit code matters \\
+	5 & \T{\textbackslash r\textbackslash n} line ends & \V{AC} or \V{WA} \\
+	6, 7 & upper / lower case (if letters) & \V{AC}: case ignored \\
+	\hline
+	10 & exit code 1 & \V{RTE}: exit code checked \\
 	11 & \T{assert(0)} & \V{RTE}; \V{AC}: judge sets \T{NDEBUG}! \\
 	12 & uncaught exception & \V{RTE} \\
-	13 & write to null pointer & \V{RTE} (SIGSEGV) \\
+	13 & write to null & \V{RTE} (SIGSEGV) \\
 	14 & integer division by 0 & \V{RTE} (SIGFPE) \\ \hline
-	15 & recursion using X MiB of stack; try 8, 64, 256, 1000 &
-		\V{AC}; \V{RTE}: stack too small; \V{MLE}? \\
-	16 & X MiB of heap, all written & \V{AC}; \V{MLE}/\V{RTE}: how
-		MLE looks \\
-	17 & X s of CPU; X=0.1 & \V{AC}/\V{TLE}: exact TL; \V{TLE} at 0.1:
-		\T{clock()} broken \\
-	18 & sleep X s, no CPU & \V{AC}; \V{TLE}: wall-time limit \\
-	19 & X MiB of spaces to stdout & \V{AC}; \V{OLE}: output limit \\
-	20 & X MiB to stderr & \V{AC}: stderr ignored \\ \hline
-	21 & \T{fork()} & \V{AC}/\V{RTE}/illegal function \\
-	22 & \T{system("true")} & \V{AC}/\V{RTE}/illegal function \\
-	25 & CPU has AVX2? (edit the string) & \V{AC} yes, \V{WA} no \\
-	26 & extra file \T{data.txt} readable? & \V{AC} yes, \V{WA} no \\
-	27 & more than one core? & \V{AC} no, \V{WA} yes \\ \hline
-	30 & bench: arithmetic & time $t$ vs X: \V{AC} $t\le X$, \\
-	31 & bench: random memory access & \V{WA} $\le 1.5X$,
-		\V{RTE} $\le 2X$, \\
-	32 & bench: sort $5\cdot10^6$ ints & \V{TLE} slower \\
+	17 & X=0.1: 0.1~s busy loop & \V{AC}: \T{clock()} works \\
+	20 & X=1: 1~MiB to stderr & \V{AC}: stderr ignored \\
+	21 & \T{fork()} & \V{AC}, \V{RTE} or illegal function \\
+	22 & \T{system("true")} & \V{AC}, \V{RTE} or illegal function \\
+	25 & CPU has AVX2? & \V{AC} yes, \V{WA} no \\
+	26 & submit with an extra \T{data.txt} & \V{AC}: extra file readable
+		\\
+	27 & more than one core? & \V{AC} no, \V{WA} yes \\
+\end{tabular}}
+\logit{output format, crashes, sandbox, AVX2, cores.}
+
+\module{M7}{Toolchain}{A, kbd}{5}{Should}{--}
+\kactlimport[-l sh]{toolchain.sh}
+\why{the default \T{std} is what you get without \T{-std}; the judge's
+flags (M5) may differ from yours.}
+\logit{languages and versions.}
+
+\module{M8}{Debugging tools}{A, kbd}{5}{Should}{--}
+\kactlimport[-l sh]{debugtools.sh}
+\why{if ASan fails here (missing library, no ptrace), drop it from
+\T{build.sh} now rather than during the contest.}
+
+\module{M9}{Round 2: limits by binary search}{B, kbd}{20}{Must}{M6}
+Use the test problem's stated time limit TL and memory limit ML. Fire
+the first column of X values at once, then narrow down with the next.
+{\footnotesize
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}L{0.30\linewidth}L{0.30\linewidth}p{0.18\linewidth}
+	p{0.18\linewidth}@{}}
+	\textbf{Limit (P)} & \textbf{First X} & \textbf{X: verdict} &
+	\textbf{X: verdict} \\ \hline
+	CPU time (17) & 0.5, 0.9, 1.1, 1.5 TL & \fillin & \fillin \\
+	wall time (18) & 1, 2, 5 TL & \fillin & \fillin \\
+	heap MiB (16) & 0.5, 0.9, 1.1, 2 ML & \fillin & \fillin \\
+	stack MiB (15) & 8, 64, 256, 0.9 ML & \fillin & \fillin \\
+	output MiB (19) & 1, 16, 64, 256 & \fillin & \fillin \\
+\end{tabular}}
+\begin{steps}
+	\item Time: is the cut exactly at TL? Submit P=17 at 0.9 TL twice to
+		see how noisy timing is. If the problem has several test files and
+		it passes, the limit is per file.
+	\item Memory: \emph{how} does going over show (\V{MLE}, \V{RTE},
+		\V{TLE})? That is what an \V{RTE} may mean in the contest.
+	\item Stack: if 64~MiB fails, a recursion $10^6$ deep will crash.
+\end{steps}
+\logit{time, wall time, memory, stack, output.}
+
+\module{M10}{Judge speed}{B, kbd}{10}{Should}{M4}
+\begin{steps}
+	\item Locally: \T{g++ -O2 -DP=30 probe.cpp -o p \&\& ./p < 1.in}
+		prints the time $t$ to stderr. Same for P=31, 32.
+	\item Submit each with X = local $t$. \V{AC}: judge at least as fast;
+		\V{WA}: up to 1.5 times slower; \V{RTE}: up to 2 times;
+		\V{TLE}: slower still.
+	\item Halve or double X to narrow it down.
+\end{steps}
+P=30 is plain arithmetic, P=31 cache misses (big segment trees, hashing),
+P=32 typical STL. For scale: 0.22, 0.31, 0.33~s on a 2.3~GHz cloud Xeon.
+Result: ``judge $\approx c\,\times$ here''. Use $c$ to decide whether
+$10^8$--$10^9$ steps fit.
+\logit{speed factor.}
+
+\module{M11}{Emulate the judge locally}{A, kbd}{10}{Should}{M3}
+Try each once now, so they work when you need them.
+\kactlimport[-l sh]{emulate.sh}
+\why{the limits from M9 go into the \T{ulimit} line.}
+
+\module{M12}{Python and Java}{C, kbd}{15}{Should}{M4}
+\begin{steps}
+	\item Put the solution at the top of \T{probe.py}; submit P=0
+		(\V{AC}), then P=1--6.
+	\item Same for \T{Main.java}: P=0, 1, 2, 3, then 11 and 13 (no
+		thread). Also try a different class name.
+	\item Speed: probe.py P=6 with X = local time, as in M10.
+\end{steps}
+\kactlimport[-l rawpy]{probe.py}
+\kactlimport[-l raw]{Main.java}
+Java: P=1 shows whether a 256~MiB thread stack works; P=11 (no thread)
+shows the default stack. An exception in the thread exits with code 0
+(P=3), so it shows as \V{WA}, not \V{RTE}.
+\logit{Python/Java versions, recursion, Java stack.}
+
+\module{M13}{Judge interface, printing, docs}{C, part kbd}{10}{Must}{--}
+\begin{steps}
+	\item Rules and team guide: languages page with exact compile
+		commands; does a \V{CE} cost penalty? (ICPC: no.)
+	\item Submit both ways: web page and command-line client
+		(\T{submit --help}), if any. Is the language guessed from the
+		extension? What happens with a wrong problem or language?
+	\item Several files in one submission? (M6, P=26.)
+	\item Source limit: pad a correct solution; try 64~KiB, 256~KiB,
+		1~MiB:\\ \T{(cat a.cpp; yes '// pad' | head -c 200000) > b.cpp}
+	\item Clarification: send a real one (``Are the judge machines the
+		same as ours?''). Does the answer pop up or beep? Where are
+		announcements?
+	\item Scoreboard: does it update; when does it freeze?
+	\item Print \T{template.cpp}: \T{lpstat -p -d}, \T{lpr}, or the
+		contest's print command or page. How long until it arrives? Team
+		name on it? Long lines wrapped or cut?
+	\item Docs: where are they (bookmark, \T{/usr/share/doc},
+		\T{man 3 printf}, \T{pydoc3 heapq}, Java API)? Does search work?
+\end{steps}
+\logit{source limit, printing, clarifications.}
+
+\module{M14}{Compile limits}{B, kbd}{5}{Optional}{M5}
+\begin{steps}
+	\item Submit \T{cburn.cpp} with K = 8, 32, 64, 128 until it fails.
+	\item Compare with the local numbers in its header to tell a compile
+		time limit from a compile memory limit. Read the message: killed,
+		timeout, \T{virtual memory exhausted},
+		\T{internal compiler error: Killed}.
+\end{steps}
+\why{it shows whether big \T{constexpr} tables or heavy templates are
+safe.}
+\kactlimport[-l rawcpp]{cburn.cpp}
+\logit{compile limits.}
+
+\module{M15}{Wrap-up}{all}{5}{Must}{--}
+\begin{steps}
+	\item Fill in every empty row of R4; mark guesses with ``?''.
+	\item Turn findings into contest rules (list below); write them on the
+		team's notebook cover.
+	\item Right at the end: submit once more. \V{Too late}, or rejected?
+	\item Log out. Take this sheet home.
+\end{steps}
+\textbf{Finding $\Rightarrow$ contest rule:}
+\begin{itemize}[noitemsep,leftmargin=*]
+	\item stack under 64~MiB $\Rightarrow$ write deep DFS iteratively;
+	\item \T{NDEBUG} set $\Rightarrow$ \T{assert} does nothing: use
+		\T{if (!ok) exit(1);} to debug by resubmitting;
+	\item no AVX2 $\Rightarrow$ never \T{\#pragma GCC target("avx2")};
+	\item stderr not ignored $\Rightarrow$ delete debug output first;
+	\item strict whitespace or case $\Rightarrow$ copy the sample format;
+	\item MLE shows as \V{RTE} $\Rightarrow$ read every \V{RTE} as
+		``maybe memory'';
+	\item judge $c$ times slower $\Rightarrow$ multiply all time estimates
+		by $c$;
+	\item no C++20 $\Rightarrow$ no ranges, \T{<=>}, \T{std::popcount}.
+\end{itemize}
+
+\section*{Part 3: Reference}
+
+\head{R1\quad probe.cpp}
+Type it once (M4). For each submission change only \T{P} and \T{X}. The
+full list of probes:
+{\footnotesize
+\begin{tabular}{@{}r@{\hspace{4pt}}L{0.46\linewidth}L{0.45\linewidth}@{}}
+	\textbf{P} & \textbf{Probe (X)} & \textbf{Module} \\ \hline
+	0 & correct output & M4 \\
+	1--7 & output format: extra token, nothing, whitespace, no newline,
+		CRLF, case & M6 \\
+	10--14 & exit 1, assert, exception, SIGSEGV, SIGFPE & M6 \\
+	15 & recursion using X MiB of stack & M9 \\
+	16 & X MiB of heap, all written & M9 \\
+	17 & X~s of CPU (busy loop on \T{clock()}) & M6, M9 \\
+	18 & sleep X~s, no CPU & M9 \\
+	19, 20 & X MiB of spaces to stdout, to stderr & M6, M9 \\
+	21, 22 & \T{fork()}, \T{system()} & M6 \\
+	25--27 & AVX2, extra file, cores: answer as \V{AC} or \V{WA} & M6 \\
+	30--32 & benchmarks; time $t$ vs X: \V{AC} $t\le X$, \V{WA}
+		$\le 1.5X$, \V{RTE} $\le 2X$, else \V{TLE} & M10 \\
 \end{tabular}}
 \kactlimport[-l rawcpp]{probe.cpp}
 
-\section{Compiler probes}
-\textbf{cinfo.cpp} gives a \V{CE} on purpose. Read the compiler output:
-gcc version, standard (\T{201703L} = C++17, \T{202002L} = C++20),
-\T{O 1} = optimized, \T{NDEBUG}, \T{\_GLIBCXX\_DEBUG},
-\T{ONLINE\_JUDGE}, \T{avx2 1} = built with \T{-march=native} or
-similar. A macro that is not set prints its own name. If the judge
-hides compiler output, ask yes/no questions with a \V{CE}:
-\T{\#if \_\_cplusplus < 202002L} \T{\#error} \T{\#endif}.
-\kactlimport[-l rawcpp]{cinfo.cpp}
-\textbf{cburn.cpp} compiles to a trivial program but makes the compiler
-work: raise \T{K} (8, 32, 64, 128) until it fails, then compare with the
-local numbers in its header to tell a compile time limit from a compile
-memory limit. Read the message: killed, timeout,
-\T{virtual memory exhausted}, \T{internal compiler error: Killed}. It
-tells you whether big \T{constexpr} tables or heavy templates are safe.
-\kactlimport[-l rawcpp]{cburn.cpp}
-
-\section{Verdicts one by one}
+\head{R2\quad Verdicts one by one}
 \textbf{Accepted.} P=0, in every language you may use. The time shown for
 a trivial program is the judge's floor (Java and Python start slowly).
 
@@ -178,12 +341,11 @@ probe gives which: later it tells you what crashed.
 \textbf{Time limit.} P=17: binary search X for the real cutoff (often TL
 plus a small margin, per test file; total over all files can be much
 more). P=18: does sleeping count? A wall-time limit is usually larger
-than the TL. Submit P=17 with X just under TL twice to see how noisy
-timing is. Interactive problems: no flush means both sides wait, so
+than the TL. Interactive problems: no flush means both sides wait, so
 \V{TLE} or ``idleness limit'', not \V{WA}.
 
-\textbf{Memory limit.} P=16, binary search X; compare with the stated
-limit. How it shows depends on how the judge limits memory:
+\textbf{Memory limit.} P=16. How it shows depends on how the judge limits
+memory:
 \begin{itemize}[noitemsep,leftmargin=*]
 	\item address-space limit (like \T{ulimit -v}): \T{new} fails, so
 		\T{bad\_alloc}, abort, \V{RTE};
@@ -193,8 +355,7 @@ limit. How it shows depends on how the judge limits memory:
 Memory never written may not count under the 2nd but counts under the
 1st (also big untouched \T{static} arrays). The stack (P=15) is often
 limited on its own (8~MiB is the Linux default!) or set to the memory
-limit; overflow is SIGSEGV, so \V{RTE}, not \V{MLE}. Reproduce locally
-with \T{ulimit -s 8192} or \T{ulimit -v 262144}.
+limit; overflow is SIGSEGV, so \V{RTE}, not \V{MLE}.
 
 \textbf{Output limit.} P=19 finds it. A loop that prints forever ends in
 \V{OLE}, \V{TLE} or \V{WA} depending on the limit and speed. P=20 with
@@ -213,22 +374,22 @@ output is visible. Warnings are fine unless \T{-Werror}. Wrong language
 chosen (C instead of C++) also gives \V{CE}. Java: the public class name
 must match what the judge expects.
 
-\textbf{Compile time / memory limit.} \T{cburn.cpp}. Usually reported as
-\V{CE} with a message, or as a judging error.
+\textbf{Compile time / memory limit.} \T{cburn.cpp} (M14). Usually
+reported as \V{CE} with a message, or as a judging error.
 
-\textbf{Too late.} Only testable right at the end; see Judge interface.
+\textbf{Too late.} Only testable right at the end (M15).
 
 \textbf{Judging error / pending forever.} Send a clarification; do not
 keep resubmitting.
 
-\section{Blurry lines}
+\head{R3\quad Blurry lines}
 {\footnotesize
 \begin{tabular}{@{}L{0.33\linewidth}L{0.29\linewidth}L{0.33\linewidth}@{}}
 	\textbf{Situation} & \textbf{Can show as} & \textbf{Tell apart by} \\
 	\hline
 	correct output, then crash or \T{return 1} & \V{RTE} & P=10--14 \\
 	deep recursion (DFS on a path of $10^6$) & \V{RTE} (SIGSEGV), rarely
-		\V{MLE} & P=15; else iterate or use a big stack \\
+		\V{MLE} & P=15; else iterate \\
 	too much heap & \V{MLE}, \V{RTE}, \V{TLE} & P=16, X just above ML \\
 	reading past the input, wrong input format & \V{RTE} with template
 		(exception), else \V{WA}/\V{TLE} & drop
@@ -254,52 +415,131 @@ keep resubmitting.
 	Java near heap limit & \V{TLE} (GC) or \V{MLE} & -- \\
 \end{tabular}}
 
-\section{Judge speed}
-Run P=30, 31, 32 locally first: the time is printed to stderr (for
-scale: 0.22, 0.31, 0.33~s on a 2.3~GHz cloud Xeon, \T{g++ -O2}). Submit
-with X = local time: \V{AC} means the judge is at least as fast,
-\V{WA} up to 1.5 times slower, \V{RTE} up to 2 times, \V{TLE} slower
-still. Halve or double X to narrow it down. P=30 measures plain
-arithmetic, P=31 cache misses (big segment trees, hashing, random
-access), P=32 typical STL. Result: ``judge $\approx c\,\times$ here'';
-use $c$ to decide whether $10^8$--$10^9$ steps fit. Python: probe.py
-P=6 with X = local time.
-
-\section{Other languages}
-\kactlimport[-l rawpy]{probe.py}
-\kactlimport[-l raw]{Main.java}
-Java: P=1 shows whether a 256~MiB thread stack works; P=11 (no thread)
-shows the default stack. An exception in the thread exits with code 0
-(P=3), so it shows as \V{WA}, not \V{RTE}.
-
-\section{Emulate the judge locally}
-Try these once on the contest machine, so they are ready later.
-\kactlimport[-l sh]{emulate.sh}
-
-\section{Results log}
+% The worksheet gets a page of its own: restart the columns.
+\end{multicols*}
+\newpage
+\begin{multicols*}{3}
+\section*{Worksheet: keep next to the keyboard}
+\head{R4\quad Results log}
+Fill in each row when its module is done.\par
 {\small
-\renewcommand{\arraystretch}{1.9}
-\begin{tabular}{@{}L{0.42\linewidth}p{0.56\linewidth}@{}}
-	compiler, version, std & \fillin \\
-	\T{-O2}? \T{NDEBUG}? \T{-march}? & \fillin \\
-	Python / PyPy / Java versions & \fillin \\
-	time limit; per file? & \fillin \\
-	wall-time limit (P=18) & \fillin \\
-	memory limit; MLE shows as & \fillin \\
-	stack limit; overflow shows as & \fillin \\
-	output limit; stderr OK? & \fillin \\
-	whitespace / case / CRLF & \fillin \\
-	exit 1 / assert / exception & \fillin \\
-	segfault / div by 0 & \fillin \\
-	fork, system, files, threads & \fillin \\
-	AVX2? cores? & \fillin \\
-	speed vs here (30/31/32) & \fillin \\
-	source size limit & \fillin \\
-	CE output visible? limits? & \fillin \\
-	Python recursion; Java stack & \fillin \\
-	printing; clarifications & \fillin \\
-	files kept until contest? & \fillin \\
-	notes & \fillin \\
-	 & \fillin \\
-	 & \fillin \\
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}r@{\hspace{4pt}}L{0.40\linewidth}p{0.48\linewidth}@{}}
+	M1 & keyboard, editors & \fillin \\
+	M2 & CPU, cores, stack (soft/hard) & \fillin \\
+	M3 & files kept after logout? & \fillin \\
+	M4 & judging details; verdict delay & \fillin \\
+	M5 & compiler, std, \T{-O2}, \T{NDEBUG} & \fillin \\
+	M5 & CE output visible? & \fillin \\
+	M6 & whitespace / case / CRLF & \fillin \\
+	M6 & exit 1 / assert / exception & \fillin \\
+	M6 & SIGSEGV / SIGFPE shown as & \fillin \\
+	M6 & stderr, fork, system, files & \fillin \\
+	M6 & AVX2? cores? & \fillin \\
+	M7 & languages and versions & \fillin \\
+	M9 & time limit; per file? & \fillin \\
+	M9 & wall-time limit & \fillin \\
+	M9 & memory limit; shows as & \fillin \\
+	M9 & stack limit; shows as & \fillin \\
+	M9 & output limit & \fillin \\
+	M10 & speed vs here (30/31/32) & \fillin \\
+	M12 & Python recursion; Java stack & \fillin \\
+	M13 & source limit & \fillin \\
+	M13 & printing; clarifications & \fillin \\
+	M14 & compile limits & \fillin \\
+	M15 & too late & \fillin \\
+	& notes & \fillin \\
+	& & \fillin \\
+\end{tabular}}
+
+\columnbreak
+\head{R5\quad Submission tracker: Round 1 (M4--M6)}
+{\raggedright Pre-filled in submission order; ``exp.''\ is the usual verdict.
+A different verdict is a finding: log it in R4.\par}
+{\footnotesize
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}|p{0.12\linewidth}|p{0.10\linewidth}|p{0.12\linewidth}|p{0.24\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|@{}}
+\hline
+\textbf{P} & \textbf{X} & \textbf{exp.} & \textbf{verdict} & \textbf{time} & \textbf{mem} \\ \hline
+0 &  & AC & & & \\ \hline
+cinfo &  & CE & & & \\ \hline
+1 &  & WA & & & \\ \hline
+2 &  & WA/NO & & & \\ \hline
+3 &  & AC? & & & \\ \hline
+4 &  & AC & & & \\ \hline
+5 &  & AC? & & & \\ \hline
+6 &  & AC? & & & \\ \hline
+7 &  & AC? & & & \\ \hline
+10 &  & RTE & & & \\ \hline
+11 &  & RTE & & & \\ \hline
+12 &  & RTE & & & \\ \hline
+13 &  & RTE & & & \\ \hline
+14 &  & RTE & & & \\ \hline
+17 & 0.1 & AC & & & \\ \hline
+20 & 1 & AC & & & \\ \hline
+21 &  & ? & & & \\ \hline
+22 &  & ? & & & \\ \hline
+25 &  & ? & & & \\ \hline
+26 &  & ? & & & \\ \hline
+27 &  & ? & & & \\ \hline
+\end{tabular}}
+
+\head{R5\quad Python and Java (M12)}
+{\footnotesize
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}|p{0.12\linewidth}|p{0.10\linewidth}|p{0.12\linewidth}|p{0.24\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|@{}}
+\hline
+\textbf{P} & \textbf{X} & \textbf{exp.} & \textbf{verdict} & \textbf{time} & \textbf{mem} \\ \hline
+py 0 &  & AC & & & \\ \hline
+py 1 &  & ? & & & \\ \hline
+py 2 &  & ? & & & \\ \hline
+py 3 &  & ? & & & \\ \hline
+py 4 &  & RTE & & & \\ \hline
+py 5 & 1 & ? & & & \\ \hline
+py 6 &  & ? & & & \\ \hline
+java 0 &  & AC & & & \\ \hline
+java 1 &  & AC? & & & \\ \hline
+java 2 &  & RTE & & & \\ \hline
+java 3 &  & WA! & & & \\ \hline
+java 11 &  & ? & & & \\ \hline
+java 13 &  & RTE & & & \\ \hline
+\end{tabular}}
+\columnbreak
+\head{R5\quad Submission tracker: Round 2 and the rest}
+{\raggedright M9, M10, M13, M14. Write each X tried.\par}
+{\footnotesize
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}|p{0.12\linewidth}|p{0.10\linewidth}|p{0.12\linewidth}|p{0.24\linewidth}|p{0.15\linewidth}|p{0.15\linewidth}|@{}}
+\hline
+\textbf{P} & \textbf{X} & \textbf{exp.} & \textbf{verdict} & \textbf{time} & \textbf{mem} \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+ &  &  & & & \\ \hline
+\end{tabular}}
+
+\head{Contest rules we decided (M15)}
+{\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}p{\linewidth}@{}}
+\fillin \\ \fillin \\ \fillin \\ \fillin \\ \fillin \\ \fillin \\
 \end{tabular}}
