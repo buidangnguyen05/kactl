@@ -51,8 +51,7 @@ struct LCT {
 		if (y) t[y].p = x;
 	}
 	void rot(int x, int d) {
-		int y = t[x].p, z = t[y].p, w = t[x].c[d];
-		swap(t[x].pp, t[y].pp);
+		int y = t[x].p, z = t[y].p, w = t[x].c[d]; swap(t[x].pp, t[y].pp);
 		swap(t[x].snap, t[y].snap);
 		set(y, !d, w); set(x, d, y); set(z, dir(z, y), x);
 	}
@@ -66,16 +65,13 @@ struct LCT {
 		}
 	}
 	void hang(int x, int v) {
-		t[v].pp = x;
-		t[v].snap = t[x].vlz;
+		t[v].pp = x; t[v].snap = t[x].vlz;
 	}
 	int access(int u) {
 		int last = u;
 		for (int v = 0, x = u; x; x = t[v = x].pp) {
-			splay(x); splay(v);
-			ap(v, t[x].vlz - t[v].snap, 1);
-			int r = t[x].c[1];
-			t[x].vsz += t[r].tsz - t[v].tsz;
+			splay(x); splay(v); ap(v, t[x].vlz - t[v].snap, 1);
+			int r = t[x].c[1]; t[x].vsz += t[r].tsz - t[v].tsz;
 			t[x].vsum += t[r].ssum - t[v].ssum;
 			t[v].pp = 0; if (r) t[r].p = 0, hang(x, r);
 			set(x, 1, v); last = x;
@@ -85,14 +81,12 @@ struct LCT {
 	void make_root(int u) { // make u the root of its tree
 		access(u); int l = t[u].c[0]; if (!l) return;
 		t[l].flip ^= 1; t[l].p = 0; hang(u, l);
-		t[u].vsz += t[l].tsz; t[u].vsum += t[l].ssum;
-		set(u, 0, 0);
+		t[u].vsz += t[l].tsz; t[u].vsum += t[l].ssum; set(u, 0, 0);
 	}
 	bool link(int u, int v) { // v's tree goes under u; false if same tree
 		if (connected(u, v)) return false;
 		make_root(v); access(u); hang(u, v);
-		t[u].vsz += t[v].tsz; t[u].vsum += t[v].ssum;
-		pull(u);
+		t[u].vsz += t[v].tsz; t[u].vsum += t[v].ssum; pull(u);
 		return true;
 	}
 	bool cut(int u) { // drop the edge above u; false if u is a root
@@ -125,8 +119,7 @@ struct LCT {
 	}
 	void sub_upd(int u, ll x) { // add x to u's whole subtree
 		access(u); t[u].val += x;
-		t[u].vlz += x; t[u].vsum += x * t[u].vsz;
-		pull(u);
+		t[u].vlz += x; t[u].vsum += x * t[u].vsz; pull(u);
 	}
 	ll query(int u, int v) { // sum on u..v (connected)
 		int r = find_root(u); make_root(u); access(v);

@@ -5,7 +5,7 @@
  * Source: https://github.com/spaghetti-source/algorithm/blob/master/geometry/rectilinear_mst.cc
  * Description: Given N points, returns up to 4*N edges, which are guaranteed
  * to contain a minimum spanning tree for the graph with edge weights w(p, q) =
- * |p.x - q.x| + |p.y - q.y|. Edges are in the form (distance, src, dst). Use a
+ * $|p.x - q.x| + |p.y - q.y|$. Edges are in the form (distance, src, dst). Use a
  * standard MST algorithm on the result to find the final MST.
  * Time: O(N \log N)
  * Status: Stress-tested
@@ -15,8 +15,7 @@
 
 typedef Point<int> P;
 vector<array<int, 3>> manhattanMST(vector<P> ps) {
-	vi id(sz(ps));
-	iota(all(id), 0);
+	vi id(sz(ps)); iota(all(id), 0);
 	vector<array<int, 3>> edges;
 	rep(k,0,4) {
 		sort(all(id), [&](int i, int j) {
@@ -25,8 +24,7 @@ vector<array<int, 3>> manhattanMST(vector<P> ps) {
 		for (int i : id) {
 			for (auto it = sweep.lower_bound(-ps[i].y);
 				        it != sweep.end(); sweep.erase(it++)) {
-				int j = it->second;
-				P d = ps[i] - ps[j];
+				int j = it->second; P d = ps[i] - ps[j];
 				if (d.y > d.x) break;
 				edges.push_back({d.y + d.x, i, j});
 			}

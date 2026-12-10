@@ -42,8 +42,7 @@ void splice(Q a, Q b) {
 	swap(a->o->rot->o, b->o->rot->o); swap(a->o, b->o);
 }
 Q connect(Q a, Q b) {
-	Q q = makeEdge(a->F(), b->p);
-	splice(q, a->next());
+	Q q = makeEdge(a->F(), b->p); splice(q, a->next());
 	splice(q->r(), b);
 	return q;
 }
@@ -51,8 +50,7 @@ pair<Q,Q> rec(const vector<P>& s) {
 	if (sz(s) <= 3) {
 		Q a = makeEdge(s[0], s[1]), b = makeEdge(s[1], s.back());
 		if (sz(s) == 2) return { a, a->r() };
-		splice(a->r(), b);
-		auto side = s[0].cross(s[1], s[2]);
+		splice(a->r(), b); auto side = s[0].cross(s[1], s[2]);
 		Q c = side ? connect(b, a) : 0;
 		return {side < 0 ? c->r() : a, side < 0 ? c : b->r() };
 	}
@@ -86,8 +84,7 @@ pair<Q,Q> rec(const vector<P>& s) {
 vector<P> triangulate(vector<P> pts) {
 	sort(all(pts));  assert(unique(all(pts)) == pts.end());
 	if (sz(pts) < 2) return {};
-	Q e = rec(pts).first;
-	vector<Q> q = {e};
+	Q e = rec(pts).first; vector<Q> q = {e};
 	int qi = 0;
 	while (e->o->F().cross(e->F(), e->p) < 0) e = e->o;
 #define ADD { Q c = e; do { c->mark = 1; pts.push_back(c->p); \

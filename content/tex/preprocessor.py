@@ -243,7 +243,8 @@ def processraw(caption, instream, outstream, listingslang = 'raw'):
                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8")
             hsh = p.communicate(source)[0].strip() + ', '
         print(r"\rightcaption{%s%d lines}" % (hsh, len(source.split("\n"))), file=outstream)
-        print(r"\begin{lstlisting}[language=%s,caption={%s}]" % (listingslang, pathescape(caption)), file=outstream)
+        style = ",style=kactlraw" if listingslang == 'raw' else ''
+        print(r"\begin{lstlisting}[language=%s%s,caption={%s}]" % (listingslang, style, pathescape(caption)), file=outstream)
         print(source, file=outstream)
         print(r"\end{lstlisting}", file=outstream)
     except:

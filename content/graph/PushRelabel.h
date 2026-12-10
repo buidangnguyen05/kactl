@@ -12,14 +12,9 @@
 
 
 struct PushRelabel {
-	struct Edge {
-		int dest, back;
-		ll f, c;
-	};
-	vector<vector<Edge>> g;
-	vector<ll> ec;
-	vector<Edge*> cur;
-	vector<vi> hs; vi H;
+	struct Edge { int dest, back; ll f, c; };
+	vector<vector<Edge>> g; vector<ll> ec;
+	vector<Edge*> cur; vector<vi> hs; vi H;
 	PushRelabel(int n) : g(n), ec(n), cur(n), hs(2*n), H(n) {}
 	void addEdge(int s, int t, ll cap, ll rcap=0) {
 		if (s == t) return;

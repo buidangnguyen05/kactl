@@ -42,12 +42,58 @@
 	\def\@unilogo{#3}
 }
 
+% VS Code "Light+"-style syntax colors
 \newcommand{\enablecolors}{
-	\lstset{basicstyle=\footnotesize\ttfamily\color{mygreen}}
-	\lstset{commentstyle=\color{darkgray}\normalfont\itshape}
-	\lstset{keywordstyle=\color{myblue}}
-	\lstset{identifierstyle=\color{black}}
+	\lstset{basicstyle=\footnotesize\ttfamily\color{black}}
+	\lstset{identifierstyle=\color{vsid}}
+	\lstset{emph={[2]if,else,for,while,do,switch,case,default,break,continue,
+		return,goto,try,catch,throw}, emphstyle={[2]\color{vsctl}}}
+	\lstset{commentstyle=\opcol{vscomment}\kcommenttrue\normalfont\itshape}
+	\lstset{keywordstyle=\color{vskeyword}}
+	\lstset{stringstyle=\opcol{vsstring}}
+	\lstset{directivestyle=\opcol{vsdirective}}
+	\lstset{emph={ll,ull,vi,vl,pii,vector,array,string,pair,bitset,map,set,
+		unordered_map,priority_queue,queue,deque,size_t},
+		emphstyle=\color{vstype}}
+	% operators; inside comments/strings they take that color
+	\colorlet{bracecol}{vsop}
+	% plain-text files (language=raw): no operator/type colors
+	\lstdefinestyle{kactlraw}{emph={},emph={[2]},identifierstyle=,literate={^}{\caret}{1} {~}{\tilde}{1}
+		{\{}{{\colorlet{bracecol}{black!80}\nicelbrace}}{1}
+		{\}}{{\colorlet{bracecol}{black!80}\nicerbrace}}{1}}
+	\lstset{literate={^}{{\kop{\caret}}}{1} {~}{{\kop{\tilde}}}{1}
+		{\{}{\nicelbrace}{1} {\}}{\nicerbrace}{1}
+		{\&}{{\kop{\&}}}{1} {\%}{{\kop{\%}}}{1}
+		{(}{{\kop{(}}}{1} {)}{{\kop{)}}}{1} {[}{{\kop{[}}}{1} {]}{{\kop{]}}}{1} {<}{{\kop{\kch{<}{{\ttfamily<}}}}}{1} {>}{{\kop{\kch{>}{{\ttfamily>}}}}}{1} {=}{{\kop{=}}}{1} {+}{{\kop{+}}}{1} {-}{{\kop{-}}}{1} {!}{{\kop{!}}}{1} {?}{{\kop{?}}}{1} {:}{{\kop{:}}}{1} {;}{{\kop{;}}}{1} {|}{{\kop{\kch{|}{{\ttfamily|}}}}}{1}}
 }
+\def\kopcol{vsop}
+% comments use the roman font, where raw < > | print as other glyphs
+\newif\ifkcomment
+\newcommand*{\kch}[2]{\ifkcomment#2\else#1\fi}
+\newcommand*{\kop}[1]{{\color{\kopcol}#1}}
+\newcommand*{\opcol}[1]{\color{#1}\def\kopcol{#1}\colorlet{bracecol}{#1}}
+% \colorscheme{name} (before \enablecolors) picks one of the schemes below.
+% Order: keyword, control keyword, type, comment, operator, string,
+% preprocessor, identifier.
+\newcommand{\kactl@scheme}[8]{%
+	\definecolor{vskeyword}{HTML}{#1}\definecolor{vsctl}{HTML}{#2}%
+	\definecolor{vstype}{HTML}{#3}\definecolor{vscomment}{HTML}{#4}%
+	\definecolor{vsop}{HTML}{#5}\definecolor{vsstring}{HTML}{#6}%
+	\definecolor{vsdirective}{HTML}{#7}\definecolor{vsid}{HTML}{#8}}
+\newcommand{\colorscheme}[1]{\csname kactl@scheme@#1\endcsname}
+% VS Code default light theme (Light Modern / Light+ token colors)
+\def\kactl@scheme@vscode{\kactl@scheme{0000FF}{AF00DB}{267F99}{008000}{000000}{A31515}{AF00DB}{001080}}
+% same, with operators in VS Code's number green
+\def\kactl@scheme@vscodeops{\kactl@scheme{0000FF}{AF00DB}{267F99}{008000}{098658}{A31515}{AF00DB}{001080}}
+% VS Code light, operators in its gold function color
+\def\kactl@scheme@vscodegold{\kactl@scheme{0000FF}{AF00DB}{267F99}{008000}{795E26}{A31515}{AF00DB}{001080}}
+% previous scheme: gray comments, green operators, black identifiers
+\def\kactl@scheme@previous{\kactl@scheme{0000FF}{0000FF}{267F99}{808080}{098658}{A31515}{AF00DB}{000000}}
+% previous, operators a shade darker
+\def\kactl@scheme@darkergreen{\kactl@scheme{0000FF}{0000FF}{267F99}{808080}{0B6E4F}{A31515}{AF00DB}{000000}}
+% GitHub light
+\def\kactl@scheme@github{\kactl@scheme{CF222E}{CF222E}{8250DF}{6E7781}{000000}{0A3069}{CF222E}{1F2328}}
+\colorscheme{vscode}
 
 % Some default config
 % \subtitle{{\tiny new}KACTL}
@@ -202,7 +248,7 @@
     \fontencoding{T1}%
     \fontfamily{pcr}% Courier
     \selectfont
-	\scalebox{1.5}[1]{\color{black!80}{\{}}%
+	\scalebox{1.5}[1]{\color{bracecol}{\{}}%
   \endgroup
 }
 \newcommand*{\nicerbrace}{%
@@ -210,10 +256,11 @@
     \fontencoding{T1}%
     \fontfamily{pcr}% Courier
     \selectfont
-	\scalebox{1.5}[1]{\color{black!80}{\}}}%
+	\scalebox{1.5}[1]{\color{bracecol}{\}}}%
   \endgroup
 }
 
+\colorlet{bracecol}{black!80}
 \definecolor{mygreen}{HTML}{007000}
 \definecolor{myblue}{HTML}{0000dd}
 
@@ -240,6 +287,7 @@
 \patchcmd{\lst@Init}{\par\penalty-50\relax}{\par\nobreak}{}{\PackageWarning{kactlpkg}{lst@Init not patched}}
 \patchcmd{\lst@MakeCaption}{\allowbreak}{}{}{\PackageWarning{kactlpkg}{lst@MakeCaption not patched}}
 
+\lstdefinestyle{kactlraw}{}
 \lstdefinelanguage{raw}{} % Raw language, no keywords.
 
 \setlength{\columnseprule}{0.5pt} % Multicol separation line with
@@ -298,8 +346,9 @@
 	\setboolean{hastime}{false}
 	\setboolean{hasmemory}{false}
 	\setboolean{hasleftcaption}{false}
-	\myneedspace{3\baselineskip}
-	\penalty-100
+	% right after a heading (\if@nobreak), adding break points here would
+	% let the heading sit alone at a column bottom
+	\if@nobreak\else\myneedspace{3\baselineskip}\penalty-100\fi
 	{\large #2}
 	\immediate\write18{rm -f \@builddir/kactl.tmp} % Don't include old kactl.tmp on failure.
 	\immediate\write18{python3 content/tex/preprocessor.py -i "\@kactldir/#2" -o \@builddir/kactl.tmp #1}

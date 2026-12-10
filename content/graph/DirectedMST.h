@@ -15,8 +15,7 @@
 
 struct Edge { int a, b; ll w; };
 struct Node { /// lazy skew heap node
-	Edge key;
-	Node *l, *r;
+	Edge key; Node *l, *r;
 	ll delta;
 	void prop() {
 		key.w += delta;
@@ -35,25 +34,20 @@ Node *merge(Node *a, Node *b) {
 }
 void pop(Node*& a) { a->prop(); a = merge(a->l, a->r); }
 pair<ll, vi> dmst(int n, int r, vector<Edge>& g) {
-	RollbackUF uf(n);
-	vector<Node*> heap(n);
+	RollbackUF uf(n); vector<Node*> heap(n);
 	for (Edge e : g) heap[e.b] = merge(heap[e.b], new Node{e});
-	ll res = 0;
-	vi seen(n, -1), path(n), par(n);
-	seen[r] = r;
-	vector<Edge> Q(n), in(n, {-1,-1}), comp;
+	ll res = 0; vi seen(n, -1), path(n), par(n);
+	seen[r] = r; vector<Edge> Q(n), in(n, {-1,-1}), comp;
 	deque<tuple<int, int, vector<Edge>>> cycs;
 	rep(s,0,n) {
 		int u = s, qi = 0, w;
 		while (seen[u] < 0) {
 			if (!heap[u]) return {-1,{}};
-			Edge e = heap[u]->top();
-			heap[u]->delta -= e.w, pop(heap[u]);
+			Edge e = heap[u]->top(); heap[u]->delta -= e.w, pop(heap[u]);
 			Q[qi] = e, path[qi++] = u, seen[u] = s;
 			res += e.w, u = uf.find(e.a);
 			if (seen[u] == s) { /// found cycle, contract
-				Node* cyc = 0;
-				int end = qi, time = uf.time();
+				Node* cyc = 0; int end = qi, time = uf.time();
 				do cyc = merge(cyc, heap[w = path[--qi]]);
 				while (uf.join(u, w));
 				u = uf.find(u), heap[u] = cyc, seen[u] = -1;
